@@ -10,8 +10,19 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)	// method level annotation
 public @interface PerfLog {
 
-    String PageName();
-    String ActionName();
-    String CRUDType();
+    /**
+     * 요청이 발생한 화면(페이지) 이름
+     */
+    String pageName();
+
+    /**
+     * 사용자가 실행한 동작 이름
+     */
+    String actionName();
+
+    /**
+     * CRUD 타입(SELECT/INSERT/UPDATE/DELETE)
+     */
+    String crudType();
 
 }
