@@ -1,6 +1,5 @@
 package com.example.aoptest;
 
-import org.aspectj.lang.annotation.Around;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -9,18 +8,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class Controller {
 
     @GetMapping("/v1/aop")
-    @PerfLog(PageName = "PageNameTest", ActionName = "ActionNameTest", CRUDType = "SelectTest")
-    public ResponseEntity<?> AopController(){
-
+    @PerfLog(pageName = "PageNameTest", actionName = "ActionNameTest", crudType = "SELECT")
+    public ResponseEntity<String> aopController() {
         return ResponseEntity.ok("success");
     }
 
-
     @GetMapping("/v2/aop")
-    @PerfLog(PageName = "PageNameTest2", ActionName = "ActionNameTest2", CRUDType = "SelectTes2t")
-    public ResponseEntity<?> AopTest(){
-
+    @PerfLog(pageName = "PageNameTest2", actionName = "ActionNameTest2", crudType = "SELECT")
+    public ResponseEntity<String> aopTest() {
         return ResponseEntity.ok("success2");
     }
-
 }

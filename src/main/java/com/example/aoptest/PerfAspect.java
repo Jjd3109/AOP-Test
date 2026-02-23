@@ -1,6 +1,5 @@
 package com.example.aoptest;
 
-
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -13,36 +12,40 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class PerfAspect {
 
-    /* 테스트 1번 */
-
-//    @Around("execution(* com.example.aoptest..*(..))")
-//    public Object logPerf(ProceedingJoinPoint pjp) throws Throwable {
-//
-//        Object retVal = pjp.proceed(); // 메서드 호출 자체를 감쌈
-//        log.info("PerfAspect use");
-//        log.info("pjp 값 = {}", pjp.proceed());
-//        log.info("retVal 값 = {}", retVal);
-//        return retVal;
-//
-//    }
-
-    @Around("@annotation(PerfLog)")
+    @Around("@annotation(com.example.aoptest.PerfLog)")
     public Object logPerf(ProceedingJoinPoint pjp) throws Throwable {
-
-        Object retVal = pjp.proceed(); // 메서드 호출 자체를 감쌈
-        log.info("PerfAspect use");
-        log.info("pjp 값 = {}", pjp.proceed());
-        log.info("retVal 값 = {}", retVal);
-
-
         MethodSignature methodSignature = (MethodSignature) pjp.getSignature();
         PerfLog annotation = methodSignature.getMethod().getAnnotation(PerfLog.class);
-        log.info("annotation 값 = {}", annotation);
-        log.info("annotation.PageName() 값 = {}", annotation.PageName());
-        log.info("annotation.ActionName() 값 = {}", annotation.ActionName());
-        log.info("annotation.CRUDType() 값 = {}", annotation.CRUDType());
 
-        return retVal;
+        long start = System.currentTimeMillis();
 
+        try {
+            Object retVal = pjp.proceed();
+            long elapsed = System.currentTimeMillis() - start;
+
+            log.info(
+                    "[AOP-SUCCESS] method={}, page={}, action={}, crud={}, elapsedMs={}",
+                    methodSignature.toShortString(),
+                    annotation.pageName(),
+                    annotation.actionName(),
+                    annotation.crudType(),
+                    elapsed
+            );
+            return retVal;
+        } catch (Throwable throwable) {
+            long elapsed = System.currentTimeMillis() - start;
+
+            log.error(
+                    "[AOP-ERROR] method={}, page={}, action={}, crud={}, elapsedMs={}, message={}",
+                    methodSignature.toShortString(),
+                    annotation.pageName(),
+                    annotation.actionName(),
+                    annotation.crudType(),
+                    elapsed,
+                    throwable.getMessage(),
+                    throwable
+            );
+            throw throwable;
+        }
     }
 }
